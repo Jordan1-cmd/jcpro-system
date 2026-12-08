@@ -2,7 +2,7 @@ const express = require('express');
 const { Pool } = require('pg');
 const cron = require('node-cron');
 const cors = require('cors');
-const path = require('path'); 
+
 
 const app = express();
 app.use(cors());
