@@ -2,7 +2,7 @@ const express = require('express');
 const { Pool } = require('pg');
 const cron = require('node-cron');
 const cors = require('cors');
-const path = require('path');
+const path = require('path'); 
 
 const app = express();
 app.use(cors());
@@ -29,6 +29,20 @@ pool.query(`
     created_at TIMESTAMP DEFAULT NOW()
   );
 `).catch(err => console.error('Error DB:', err));
+
+// ---------------------------------------------------------
+// NUEVO: CREAR USUARIO DE PRUEBA AUTOMÁTICAMENTE AL INICIAR
+// ---------------------------------------------------------
+setTimeout(() => {
+  pool.query(`
+    INSERT INTO usuarios (email, mt5_login, limite_perdida_diaria, fecha_vencimiento, estado_suscripcion)
+    VALUES ('jordan@jcpro.com', 12345678, 100.00, '2027-12-31', 'activa')
+    ON CONFLICT (mt5_login) DO NOTHING;
+  `).then(() => {
+    console.log('✅ Usuario de prueba (12345678) verificado/creado');
+  }).catch(err => console.error('Error creando usuario prueba:', err));
+}, 2000); // Espera 2 segundos para asegurar que la tabla ya existe
+// ---------------------------------------------------------
 
 // API PARA EL EA DE MT5
 app.get('/api/ea-config/:mt5Login', async (req, res) => {
